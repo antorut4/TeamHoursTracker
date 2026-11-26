@@ -1,29 +1,5 @@
-// Ore consuntivate giornaliere e promemoria email
+// Ore consuntivate giornaliere (il promemoria email si gestisce dalla campanella, js/notifiche.js)
 // CONSUNTIVO
-// Promemoria email: sincronizza il checkbox con lo stato della risorsa loggata
-function _syncNotifChk(){
-  const card=document.getElementById('consuntivoNotifCard'),chk=document.getElementById('consuntivoNotifChk');
-  if(!card||!chk)return;
-  const r=isAdmin?null:RESOURCES.find(x=>x.fullName===currentUser);
-  if(!r){card.style.display='none';return;}   // admin non ha una risorsa propria
-  card.style.display='';
-  chk.checked=r.dailyReminder!==false;
-}
-async function toggleDailyReminder(cb){
-  const r=RESOURCES.find(x=>x.fullName===currentUser);
-  if(!r){cb.checked=!cb.checked;return;}
-  const val=cb.checked;
-  cb.disabled=true;showSpinner();
-  try{
-    await call('setDailyReminder',{risorsaId:r.id,value:val});
-    r.dailyReminder=val;
-    showMsg('consuntivoNotifMsg',val?'Promemoria attivato.':'Promemoria disattivato.','ok');
-  }catch(e){
-    cb.checked=!val; // rollback: lo stato mostrato deve riflettere il DB
-    showMsg('consuntivoNotifMsg','Errore: '+e.message,'err');
-  }
-  hideSpinner();cb.disabled=false;
-}
 // Risorse di cui l'utente vede le ore consuntivate (null = solo le proprie).
 // Admin: tutte. Manager: il suo team. Team Lead di progetto: le risorse staffate sui suoi progetti.
 function _consuntivoVisibleIds(){
@@ -36,7 +12,6 @@ function _consuntivoVisibleIds(){
   return ids;
 }
 async function loadConsuntivo(){
-  _syncNotifChk();
   const month=+document.getElementById('consuntivoMonth').value;
   const year=+document.getElementById('consuntivoYear').value;
   const el=document.getElementById('consuntivoContent');

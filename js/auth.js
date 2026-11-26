@@ -79,7 +79,7 @@ async function doFirstAccess(){
 async function _startSession(token,user,admin){
   _setToken(token);
   showSpinner();try{await Promise.all([reloadAll(),_viewsReady]);}catch(e){hideSpinner();if(_token){_setToken(null);document.getElementById('loginScreen').style.display='flex';alert('Impossibile caricare i dati.\n\nDettaglio: '+e.message);}return;}hideSpinner();
-  currentUser=user;isAdmin=admin;refreshDropdowns();
+  currentUser=user;isAdmin=admin;refreshDropdowns();_notifSync();
   // Rinnovo periodico: chi lascia l'app aperta non viene disconnesso a metà lavoro
   clearInterval(_renewT);_renewT=setInterval(()=>{if(_token)call('session').then(me=>_setToken(me.token)).catch(()=>{});},RENEW_MS);
   await launchApp();
@@ -99,7 +99,7 @@ async function doAdminLogin(){
   errEl.style.display='none';document.getElementById('adminPwd').value='';
   await _startSession(res.token,'ADMIN',true);
 }
-function doLogout(){_setToken(null);clearInterval(_renewT);try{sessionStorage.removeItem(TAB_KEY);}catch{}document.getElementById('alertBanner')?.classList.remove('visible');currentUser=null;isAdmin=false;isTeamLead=false;isSeniorManager=false;isProjectTL=false;_ev={view:'list',id:null,list:[],data:null,form:null};_cf={box:'ricevute',st:'da_pianificare',tema:'',sel:null,data:null,form:null,act:null};applyTheme('viola');document.querySelector('#navConfronti .nav-badge')?.remove();_loginRisorsaId=null;_loginFullName='';RESOURCES=[];_cache={res:[],prj:[],hrs:[],fer:[],rep:[],pres:[],wbs:{},repTipi:{},aree:[],soglie:{},soglieArea:{}};document.getElementById('loginScreen').style.display='flex';document.getElementById('app').style.display='none';goStepSelect();}
+function doLogout(){_setToken(null);clearInterval(_renewT);try{sessionStorage.removeItem(TAB_KEY);}catch{}document.getElementById('alertBanner')?.classList.remove('visible');currentUser=null;isAdmin=false;isTeamLead=false;isSeniorManager=false;isProjectTL=false;_ev={view:'list',id:null,list:[],data:null,form:null};_cf={box:'ricevute',st:'da_pianificare',tema:'',sel:null,data:null,form:null,act:null};applyTheme('viola');closeNotifPicker();document.querySelector('#navConfronti .nav-badge')?.remove();_loginRisorsaId=null;_loginFullName='';RESOURCES=[];_cache={res:[],prj:[],hrs:[],fer:[],rep:[],pres:[],wbs:{},repTipi:{},aree:[],soglie:{},soglieArea:{}};document.getElementById('loginScreen').style.display='flex';document.getElementById('app').style.display='none';goStepSelect();}
 async function launchApp(){
   let lastTab=null;try{lastTab=sessionStorage.getItem(TAB_KEY);}catch{}
   document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';

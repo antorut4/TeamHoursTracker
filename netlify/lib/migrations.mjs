@@ -314,6 +314,11 @@ export const MIGRATIONS = [
     version: 11,
     name: 'eventi.giorni: giorni proposti scelti dall\'organizzatore sul calendario',
     up: sql => [sql`ALTER TABLE eventi ADD COLUMN IF NOT EXISTS giorni DATE[]`]
+  },
+  {
+    version: 12,
+    name: 'risorse.ticket_reminder: ogni Team Lead di area decide se ricevere il reminder dei ticket',
+    up: sql => [sql`ALTER TABLE risorse ADD COLUMN IF NOT EXISTS ticket_reminder BOOLEAN NOT NULL DEFAULT TRUE`]
   }
 ];
 

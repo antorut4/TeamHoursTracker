@@ -200,7 +200,7 @@ function _andEntryInit(pid){
   if(!_me()||!_andEditableAree(pid).length){box.innerHTML=msg('L\'inserimento è riservato alle risorse del progetto.');return;}
   const y=new Date();y.setDate(y.getDate()-1);
   box.innerHTML=`<div class="card">${head}
-    <div class="field-row"><div class="field" style="max-width:170px"><label>Data di riferimento</label><input type="date" id="andTicketDate" value="${localDate(y)}" max="${localDate(new Date())}" onchange="loadTicketDay().catch(console.error)"/></div></div>
+    <div class="field-row"><div class="field and-dp-field"><label id="andTicketDateLbl">Data di riferimento</label><input type="hidden" id="andTicketDate" value="${localDate(y)}"/><button type="button" class="and-dp-btn" id="andDpBtn" onclick="andDpToggle()" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="andTicketDateLbl andDpBtn"><i class="fa-regular fa-calendar"></i><span id="andDpTxt">${_andDpLong(localDate(y))}</span><i class="fa-solid fa-chevron-down"></i></button><div class="and-dp-pop" id="andDpPop" hidden></div></div></div>
     <div id="andTicketForm"></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
       <button class="btn btn-ink" onclick="saveTicketDay()"><i class="fa-solid fa-floppy-disk"></i> Salva ticket ed Extra Effort</button>
@@ -208,6 +208,43 @@ function _andEntryInit(pid){
     </div></div>`;
   loadTicketDay().catch(console.error);
 }
+// Calendario della data di riferimento: settimana da lunedì, tutto l'anno solare (anche date future)
+const AND_WD=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+let _andDpMonth=null;
+function _andDpLong(iso){const s=new Date(iso+'T00:00:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1);}
+function andDpToggle(force){
+  const pop=document.getElementById('andDpPop'),btn=document.getElementById('andDpBtn');if(!pop||!btn)return;
+  const open=force!==undefined?force:pop.hidden;
+  if(open){const v=document.getElementById('andTicketDate').value;const d=new Date(v+'T00:00:00');_andDpMonth=new Date(d.getFullYear(),d.getMonth(),1);_andDpRender();}
+  pop.hidden=!open;btn.setAttribute('aria-expanded',open);
+  if(open)pop.querySelector('.ev-pk-d.on,.ev-pk-d.today')?.focus();
+}
+function andDpMonth(k){_andDpMonth=new Date(_andDpMonth.getFullYear(),_andDpMonth.getMonth()+k,1);_andDpRender();}
+function andDpToday(){const t=new Date();_andDpMonth=new Date(t.getFullYear(),t.getMonth(),1);andDpPick(localDate(t));}
+function _andDpRender(){
+  const pop=document.getElementById('andDpPop');if(!pop||!_andDpMonth)return;
+  const y=_andDpMonth.getFullYear(),m=_andDpMonth.getMonth(),sel=document.getElementById('andTicketDate').value,today=localDate(new Date());
+  const lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),cells=[];
+  for(let i=0;i<lead;i++)cells.push('<span></span>');
+  for(let g=1;g<=n;g++){
+    const iso=localDate(new Date(y,m,g)),wd=(lead+g-1)%7,on=iso===sel;
+    cells.push(`<button type="button" class="ev-pk-d${on?' on':''}${wd>4?' we':''}${iso===today?' today':''}" aria-pressed="${on}" aria-label="${_esc(_andDpLong(iso))}" onclick="andDpPick('${iso}')">${g}</button>`);
+  }
+  const mm=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  pop.innerHTML=`<div class="ev-pk" role="dialog" aria-label="Scegli la data di riferimento">
+    <div class="ev-pk-hd"><button type="button" class="btn-icon" onclick="andDpMonth(-1)" aria-label="Mese precedente"><i class="fa-solid fa-chevron-left"></i></button><b>${mm.charAt(0).toUpperCase()+mm.slice(1)}</b><button type="button" class="btn-icon" onclick="andDpMonth(1)" aria-label="Mese successivo"><i class="fa-solid fa-chevron-right"></i></button></div>
+    <div class="ev-pk-g">${AND_WD.map((w,i)=>`<span class="ev-pk-w${i>4?' we':''}">${w}</span>`).join('')}${cells.join('')}</div>
+    <div class="ev-pk-act"><button type="button" class="cf-link ev-pk-l" onclick="andDpToday()"><i class="fa-regular fa-calendar-check"></i> Oggi</button></div></div>`;
+}
+function andDpPick(iso){
+  const inp=document.getElementById('andTicketDate');if(!inp)return;
+  inp.value=iso;document.getElementById('andDpTxt').textContent=_andDpLong(iso);
+  andDpToggle(false);document.getElementById('andDpBtn')?.focus();
+  loadTicketDay().catch(console.error);
+}
+// Clic fuori o Esc: il calendario si chiude
+document.addEventListener('click',e=>{const pop=document.getElementById('andDpPop');if(pop&&!pop.hidden&&e.target.isConnected&&!e.target.closest('.and-dp-field'))andDpToggle(false);});
+document.addEventListener('keydown',e=>{const pop=document.getElementById('andDpPop');if(e.key==='Escape'&&pop&&!pop.hidden){andDpToggle(false);document.getElementById('andDpBtn')?.focus();}});
 // ── soglie ──
 function _thrCfg(pid,aid){return aid?_cache.soglieArea[aid]:_cache.soglie[pid];}
 // Stato soglia: 'none' | 'off' | 'ok' | 'near' | 'hit' | 'over'

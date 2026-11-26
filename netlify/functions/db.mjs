@@ -37,7 +37,7 @@ async function bootstrap(ctx){
         LEFT JOIN risorse r ON ptl.risorsa_id = r.id
         GROUP BY p.id, p.nome, p.wbs
         ORDER BY p.nome`,
-    sql`SELECT id, nome, cognome, full_name, email, manager_id, is_manager, is_senior, load_cost, daily_reminder, employee_id FROM risorse ORDER BY cognome, nome`,
+    sql`SELECT id, nome, cognome, full_name, email, manager_id, is_manager, is_senior, load_cost, daily_reminder, ticket_reminder, employee_id FROM risorse ORDER BY cognome, nome`,
     sql`SELECT risorsa_id, progetto_id FROM allocazioni`,
     sql`SELECT id, risorsa_id, anno, mese, ore_q1, note_q1, ore_q2, note_q2 FROM ore_mensili`,
     sql`SELECT id, risorsa_id, data_inizio, data_fine, tipo, note, ora_inizio, ora_fine FROM ferie`,
@@ -646,6 +646,13 @@ async function toggleIsManager(p){
 // ── reminder giornaliero on/off per risorsa ──
 async function setDailyReminder(p){
   await sql`UPDATE risorse SET daily_reminder=${!!p.value} WHERE id=${p.risorsaId}`;
+}
+// Preferenze email dell'utente (campanella accanto alla palette): ognuno solo le proprie
+async function setNotifiche(p, ctx){
+  if (ctx.admin || !ctx.id) throw new Error('Le notifiche si gestiscono solo per una risorsa');
+  const daily = p.dailyReminder !== false, ticket = p.ticketReminder !== false;
+  await sql`UPDATE risorse SET daily_reminder=${daily}, ticket_reminder=${ticket} WHERE id=${ctx.id}`;
+  return { dailyReminder: daily, ticketReminder: ticket };
 }
 
 async function saveRep(p){
@@ -1948,7 +1955,6 @@ function _eeRows(list) {
 // in un'unica transazione; poi controllo soglie di progetti e aree coinvolti
 async function _saveTicketEntries(tlId, data, entries, progettoId = null, withProjectTL = false){
   if (!_isIsoDate(data)) throw new Error('Data non valida');
-  if (data > _todayRome()) throw new Error('Non è possibile inserire ticket per date future');
   if (!Array.isArray(entries) || !entries.length) throw new Error('Nessun dato da salvare');
   const own = await _editableAree(tlId, progettoId, withProjectTL);
   const prjByArea = {};
@@ -2460,6 +2466,7 @@ const ACTIONS = {
   setPartecipazione: (p, c) => setPartecipazione(p, c),
 
   setTema: (p, c) => setTema(p, c),   // ognuno solo il proprio
+  setNotifiche: (p, c) => setNotifiche(p, c),   // ognuno solo le proprie
 
   // ── confronto & feedback (solo risorse; permessi negli handler) ──
   getConfronti:    (p, c) => getConfronti(p, c),

@@ -103,6 +103,7 @@
           <div class="uname" id="hUser">—</div>
           <div class="urole" id="hRole">—</div>
         </div>
+        <button class="user-theme-btn" id="userNotifBtn" onclick="openNotifPicker()" title="Gestisci le notifiche email" aria-label="Gestisci le notifiche email" style="display:none"><i class="fa-regular fa-bell"></i></button>
         <button class="user-theme-btn" onclick="openThemePicker()" title="Personalizza i colori dell'app" aria-label="Personalizza i colori dell'app"><i class="fa-solid fa-palette"></i></button>
       </div>
       <nav class="sidebar-nav">
@@ -148,6 +149,15 @@
     <div class="theme-foot"><div id="themeMsg" class="msg"></div><button class="btn btn-ghost2" onclick="closeThemePicker(true)">Annulla</button><button class="btn btn-amber" onclick="saveTheme()"><i class="fa-solid fa-check"></i> Salva</button></div>
   </div>
 </div>
+<!-- Notifiche: quali email di promemoria ricevere -->
+<div class="theme-overlay" id="notifOverlay" onclick="if(event.target===this)closeNotifPicker()">
+  <div class="theme-box notif-box" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+    <h3 id="notifTitle"><i class="fa-regular fa-bell"></i> Le tue notifiche</h3>
+    <p>Scegli quali email di promemoria ricevere: vale solo per te.</p>
+    <div class="notif-list" id="notifList"></div>
+    <div class="theme-foot"><div id="notifMsg" class="msg"></div><button class="btn btn-ghost2" onclick="closeNotifPicker()">Annulla</button><button class="btn btn-amber" onclick="saveNotif()"><i class="fa-solid fa-check"></i> Salva</button></div>
+  </div>
+</div>
 <!-- Ferie day picker -->
 <div class="ferie-picker-overlay" id="feriePickerOverlay" onclick="closeFeriePicker()"></div>
 <div class="ferie-picker-box" id="feriePickerBox">
@@ -188,6 +198,7 @@
 <script src="js/eventi.js"></script>
 <script src="js/confronti.js"></script>
 <script src="js/tema.js"></script>
+<script src="js/notifiche.js"></script>
 <script src="js/admin-aree-soglie.js"></script>
 <script src="js/email-log.js"></script>
 <script src="js/main.js"></script>

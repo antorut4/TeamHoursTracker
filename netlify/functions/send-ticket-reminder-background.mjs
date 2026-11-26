@@ -111,6 +111,7 @@ export const handler = async () => {
       JOIN progetti p ON p.id = a.progetto_id
       JOIN risorse r  ON r.id = a.team_lead_id
       WHERE a.attiva AND r.email IS NOT NULL AND r.email <> ''
+        AND COALESCE(r.ticket_reminder, TRUE) = TRUE
       ORDER BY r.cognome, r.nome, p.nome, a.nome`;
 
     // Extra Effort già registrato per le date di riferimento: precompila la tabella nell'email
