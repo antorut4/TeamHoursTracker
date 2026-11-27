@@ -103,8 +103,10 @@
           <div class="uname" id="hUser">—</div>
           <div class="urole" id="hRole">—</div>
         </div>
-        <button class="user-theme-btn" id="userNotifBtn" onclick="openNotifPicker()" title="Gestisci le notifiche email" aria-label="Gestisci le notifiche email" style="display:none"><i class="fa-regular fa-bell"></i></button>
-        <button class="user-theme-btn" onclick="openThemePicker()" title="Personalizza i colori dell'app" aria-label="Personalizza i colori dell'app"><i class="fa-solid fa-palette"></i></button>
+        <div class="user-actions">
+          <button class="user-theme-btn" id="userNotifBtn" onclick="openNotifPicker()" title="Gestisci le notifiche email" style="display:none"><i class="fa-regular fa-bell"></i><span>Notifiche</span></button>
+          <button class="user-theme-btn" onclick="openThemePicker()" title="Personalizza i colori dell'app"><i class="fa-solid fa-palette"></i><span>Tema</span></button>
+        </div>
       </div>
       <nav class="sidebar-nav">
         <div class="nav-section">Personale</div>

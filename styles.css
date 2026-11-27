@@ -31,7 +31,7 @@ body{font-family:var(--f-body);font-size:14px;line-height:1.6;color:var(--ink);b
 .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.14)}
 .brand-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:11px;color:var(--white);font-size:16px}
 .sidebar-brand h2{font-family:var(--f-display);font-size:1.05rem;font-weight:700;color:var(--white);line-height:1.2;letter-spacing:-.01em}
-.sidebar-user{margin:12px 12px 0;padding:10px 12px;border-radius:var(--r-lg);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;gap:10px}
+.sidebar-user{margin:12px 12px 0;padding:10px 12px;border-radius:var(--r-lg);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .user-avatar{width:32px;height:32px;background:var(--accent-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent-ink);font-size:.7rem;font-weight:700;flex-shrink:0}
 .user-info{flex:1;min-width:0}
 .uname{font-size:.8rem;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -623,7 +623,9 @@ button.ev-cell:disabled{opacity:.5;cursor:wait}
 .theme-opt span.tn i{color:var(--ok)}
 .theme-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;align-items:center}
 .theme-foot .msg{margin-right:auto}
-.user-theme-btn{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;transition:background .15s}
+.user-actions{flex-basis:100%;display:flex;gap:6px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}
+.user-theme-btn{flex:1;min-width:0;gap:6px;height:28px;font-weight:600;font-family:var(--f-body);border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;transition:background .15s}
+.user-theme-btn i{font-size:.82rem}
 .user-theme-btn:hover{background:rgba(255,255,255,.26)}
 
 /* Eventi: calendario dei giorni proposti nel form */
@@ -662,7 +664,6 @@ button.ev-cell:disabled{opacity:.5;cursor:wait}
 .theme-grp{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:4px 0 8px;grid-column:1/-1}
 .theme-grp:not(:first-child){margin-top:12px}
 /* Notifiche email (campanella accanto alla palette) */
-.sidebar-user .user-theme-btn+.user-theme-btn{margin-left:-4px}
 .notif-box{width:min(480px,100%)}
 .notif-list{display:flex;flex-direction:column;gap:10px}
 .notif-opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;cursor:pointer;transition:border-color .12s,background .12s}
