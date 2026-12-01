@@ -691,3 +691,12 @@ button.ev-cell:disabled{opacity:.5;cursor:wait}
 .and-dp-btn:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
 .and-dp-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:50;width:300px;max-width:calc(100vw - 32px)}
 .and-dp-pop .ev-pk{box-shadow:var(--shadow-lg)}
+/* Conferma eliminazione attività Extra Effort / CR */
+.ee-del-box{width:min(440px,100%)}
+.ee-del-box h3{color:var(--danger)}
+.ee-del-info{border:1px solid var(--line);border-left:3px solid var(--danger);border-radius:var(--r);padding:10px 12px;margin:10px 0 12px}
+.ee-del-info b{display:block;font-size:.9rem;color:var(--ink);word-break:break-word}
+.ee-del-info small{display:block;font-size:.78rem;color:var(--ink-3);margin-top:2px}
+.ee-del-box>p{margin-bottom:0}
+.ee-del-box .btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.ee-del-box .btn-danger:hover{background:#9F1239}

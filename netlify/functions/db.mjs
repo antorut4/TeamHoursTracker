@@ -1878,7 +1878,7 @@ async function _ticketDayForTL(tlId, dates, progettoId = null, withProjectTL = f
     sql`SELECT area_id, data::text AS data, l1, l2, l3, totale
         FROM ticket_giornalieri
         WHERE area_id = ANY(${areaIds}::int[]) AND data = ANY(${dates}::date[])`,
-    sql`SELECT area_id, data::text AS data, attivita, tipo, ore::float AS ore, md::float AS md
+    sql`SELECT id, area_id, data::text AS data, attivita, tipo, ore::float AS ore, md::float AS md
         FROM extra_effort
         WHERE area_id = ANY(${areaIds}::int[]) AND data = ANY(${dates}::date[])
         ORDER BY id`,
@@ -1899,8 +1899,8 @@ async function _ticketDayForTL(tlId, dates, progettoId = null, withProjectTL = f
   eeRows.forEach(r => {
     if (!ee[r.data]) ee[r.data] = {};
     (ee[r.data][r.area_id] = ee[r.data][r.area_id] || []).push(r.tipo === 'cr'
-      ? { tipo: 'cr', attivita: r.attivita, md: r.md }
-      : { tipo: 'extra', attivita: r.attivita, ore: r.ore });
+      ? { id: +r.id, tipo: 'cr', attivita: r.attivita, md: r.md }
+      : { id: +r.id, tipo: 'extra', attivita: r.attivita, ore: r.ore });
   });
   return { risorsaId: +tl.id, fullName: tl.full_name, dates, aree, entries, ee, cls, tree: TICKET_TREE };
 }
@@ -2006,6 +2006,16 @@ async function getTicketDay(p){
   return _ticketDayForTL(+p.risorsaId, [p.data], p.progettoId, true);
 }
 async function saveTickets(p){ return _saveTicketEntries(+p.risorsaId, p.data, p.entries, p.progettoId, true); }
+// Eliminazione di una singola attività Extra Effort / CR (con conferma lato app): solo su aree che l'utente può modificare
+async function deleteExtraEffort(p){
+  const id = V.id(p.id, 'Attività');
+  const [row] = await sql`SELECT id, area_id FROM extra_effort WHERE id=${id}`;
+  if (!row) throw new Error('Attività non trovata: forse è già stata eliminata');
+  const own = await _editableAree(+p.risorsaId, null, true);
+  if (!own.some(a => +a.id === +row.area_id)) throw new Error("Non puoi eliminare attività di quest'area");
+  await sql`DELETE FROM extra_effort WHERE id=${id}`;
+  return { deleted: id };
+}
 
 // ── inserimento dal link email (nessun login: il token identifica TL e date) ──
 async function getTicketsByToken(p){
@@ -2430,6 +2440,7 @@ const ACTIONS = {
   // Ticket ed Extra Effort si inseriscono sempre a proprio nome: la risorsa arriva dalla sessione
   getTicketDay: (p, c) => { mustPerson(c); return getTicketDay({ ...p, risorsaId: c.id }); },
   saveTickets:  (p, c) => { mustPerson(c); return saveTickets({ ...p, risorsaId: c.id }); },
+  deleteExtraEffort: (p, c) => { mustPerson(c); return deleteExtraEffort({ ...p, risorsaId: c.id }); },
   saveBenchmark: (p, c) => { mustElevated(c); return saveBenchmark(p); },   // admin, manager e Senior Manager
   saveArea:   (p, c) => { mustAdmin(c); return saveArea(p); },
   deleteArea: (p, c) => { mustAdmin(c); return deleteArea(p); },

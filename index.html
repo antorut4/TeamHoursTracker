@@ -160,6 +160,15 @@
     <div class="theme-foot"><div id="notifMsg" class="msg"></div><button class="btn btn-ghost2" onclick="closeNotifPicker()">Annulla</button><button class="btn btn-amber" onclick="saveNotif()"><i class="fa-solid fa-check"></i> Salva</button></div>
   </div>
 </div>
+<!-- Andamento progetto: conferma eliminazione di un'attività Extra Effort / CR -->
+<div class="theme-overlay" id="eeDelOverlay" onclick="if(event.target===this)closeEeDel()">
+  <div class="theme-box ee-del-box" role="alertdialog" aria-modal="true" aria-labelledby="eeDelTitle" aria-describedby="eeDelNote">
+    <h3 id="eeDelTitle"><i class="fa-regular fa-trash-can"></i> Eliminare l'attività?</h3>
+    <div class="ee-del-info" id="eeDelInfo"></div>
+    <p id="eeDelNote"></p>
+    <div class="theme-foot"><div id="eeDelMsg" class="msg"></div><button class="btn btn-ghost2" onclick="closeEeDel()">Annulla</button><button class="btn btn-danger" id="eeDelOk" onclick="confirmEeDel()"><i class="fa-regular fa-trash-can"></i> Elimina</button></div>
+  </div>
+</div>
 <!-- Ferie day picker -->
 <div class="ferie-picker-overlay" id="feriePickerOverlay" onclick="closeFeriePicker()"></div>
 <div class="ferie-picker-box" id="feriePickerBox">

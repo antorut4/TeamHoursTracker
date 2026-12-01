@@ -152,7 +152,7 @@ window.addEventListener('resize',()=>{clearTimeout(_andResizeT);_andResizeT=setT
 const _EE_UNIT={extra:{ph:'ore',lbl:'Extra Effort (ore)'},cr:{ph:'MD',lbl:'CR (MD, Man Day)'}};
 function _eeRowHtml(r){
   const t=r&&r.tipo==='cr'?'cr':'extra',v=r?(t==='cr'?r.md:r.ore):'';
-  return `<div class="ee-row"><input type="text" class="ee-att" maxlength="300" placeholder="Tipologia attività / dettaglio" value="${_esc(r?r.attivita:'')}" oninput="_eeRecalc(this)" aria-label="Tipologia attività / dettaglio"/><select class="ee-tipo" onchange="_eeTipo(this)" aria-label="Tipologia"><option value="extra"${t==='extra'?' selected':''}>Attività extra (ore)</option><option value="cr"${t==='cr'?' selected':''}>CR (MD)</option></select><input type="number" class="ee-ore" min="0" step="0.25" inputmode="decimal" placeholder="${_EE_UNIT[t].ph}" value="${v??''}" oninput="_eeRecalc(this)" aria-label="${_EE_UNIT[t].lbl}"/><button type="button" class="btn-icon danger" title="Rimuovi riga" onclick="_eeDel(this)"><i class="fa-solid fa-xmark" style="font-size:.75rem"></i></button></div>`;
+  return `<div class="ee-row"${r&&r.id?` data-id="${+r.id}"`:''}><input type="text" class="ee-att" maxlength="300" placeholder="Tipologia attività / dettaglio" value="${_esc(r?r.attivita:'')}" oninput="_eeRecalc(this)" aria-label="Tipologia attività / dettaglio"/><select class="ee-tipo" onchange="_eeTipo(this)" aria-label="Tipologia"><option value="extra"${t==='extra'?' selected':''}>Attività extra (ore)</option><option value="cr"${t==='cr'?' selected':''}>CR (MD)</option></select><input type="number" class="ee-ore" min="0" step="0.25" inputmode="decimal" placeholder="${_EE_UNIT[t].ph}" value="${v??''}" oninput="_eeRecalc(this)" aria-label="${_EE_UNIT[t].lbl}"/><button type="button" class="btn-icon danger" title="Elimina attività" aria-label="Elimina attività" onclick="_eeDel(this)"><i class="fa-regular fa-trash-can" style="font-size:.8rem"></i></button></div>`;
 }
 function _eeTipo(sel){
   const i=sel.closest('.ee-row').querySelector('.ee-ore'),u=_EE_UNIT[sel.value];
@@ -166,12 +166,39 @@ function _eeBlockHtml(rows){
     <div class="ee-foot"><button type="button" class="btn btn-ghost2 btn-sm" onclick="_eeAdd(this)"><i class="fa-solid fa-plus"></i> Aggiungi attività</button><span class="ee-tot">${_eeTotHtml(h,md)}</span></div></div>`;
 }
 function _eeAdd(btn){const l=btn.closest('.ee').querySelector('.ee-rows');l.insertAdjacentHTML('beforeend',_eeRowHtml(null));l.lastElementChild.querySelector('.ee-att').focus();}
+// Elimina: chiede sempre conferma; se l'attività è già salvata la cancella subito anche sul server
+let _eeDelRow=null;
 function _eeDel(btn){
-  const box=btn.closest('.ee'),row=btn.closest('.ee-row');
+  const row=btn.closest('.ee-row'),att=row.querySelector('.ee-att').value.trim(),tipo=row.querySelector('.ee-tipo').value,v=row.querySelector('.ee-ore').value.trim();
+  if(!row.dataset.id&&!att&&!v){_eeDelApply(row);return;}   // riga vuota: niente da confermare
+  _eeDelRow=row;
+  const n=Number(v),val=v&&Number.isFinite(n)?(tipo==='cr'?_fmtMd(n):_fmtOre(n)):'';
+  document.getElementById('eeDelInfo').innerHTML=`<b>${_esc(att||'Attività senza descrizione')}</b><small>${tipo==='cr'?'CR (MD)':'Attività extra (ore)'}${val?' · '+_esc(val):''}</small>`;
+  document.getElementById('eeDelNote').textContent=row.dataset.id?"L'attività è già salvata: verrà eliminata definitivamente.":"L'attività non è ancora salvata: verrà tolta dal modulo.";
+  document.getElementById('eeDelMsg').textContent='';
+  document.getElementById('eeDelOverlay').classList.add('open');
+  document.getElementById('eeDelOk').focus();
+}
+function closeEeDel(){document.getElementById('eeDelOverlay')?.classList.remove('open');const r=_eeDelRow;_eeDelRow=null;r?.querySelector('.btn-icon.danger')?.focus();}
+async function confirmEeDel(){
+  const row=_eeDelRow;if(!row)return;
+  if(row.dataset.id){
+    showSpinner();
+    try{await call('deleteExtraEffort',{id:+row.dataset.id});}
+    catch(e){hideSpinner();showMsg('eeDelMsg','Errore: '+e.message,'err');return;}
+    hideSpinner();
+  }
+  _eeDelRow=null;document.getElementById('eeDelOverlay').classList.remove('open');
+  const saved=!!row.dataset.id;_eeDelApply(row);
+  showMsg('andTicketMsg',saved?'Attività eliminata.':'Attività tolta dal modulo.','ok');
+}
+function _eeDelApply(row){
+  const box=row.closest('.ee');
   if(box.querySelectorAll('.ee-rows .ee-row').length>1)row.remove();
-  else{row.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('bad');});const s=row.querySelector('.ee-tipo');s.value='extra';_eeTipo(s);}
+  else{delete row.dataset.id;row.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('bad');});const s=row.querySelector('.ee-tipo');s.value='extra';_eeTipo(s);}
   _eeRecalc(box);
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('eeDelOverlay')?.classList.contains('open'))closeEeDel();});
 function _eeRecalc(el){
   const box=el.closest('.ee'),tot={extra:0,cr:0};
   box.querySelectorAll('.ee-rows .ee-row').forEach(row=>{const i=row.querySelector('.ee-ore'),n=Number(i.value),ok=i.value===''||(Number.isFinite(n)&&n>0);i.classList.toggle('bad',!ok);if(ok&&i.value!=='')tot[row.querySelector('.ee-tipo').value]+=n;});
