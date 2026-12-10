@@ -23,7 +23,7 @@ async function loadConsuntivo(){
   hideSpinner();
   const visibleIds=_consuntivoVisibleIds();
   if(visibleIds){
-    _renderConsuntivoTeam(rows.filter(r=>visibleIds.has(+r.risorsa_id)),month,year);
+    _renderConsuntivoTeam(rows.filter(r=>visibleIds.has(+r.risorsa_id)),month,year,visibleIds);
   }else{
     const r=RESOURCES.find(x=>x.fullName===currentUser);
     _renderConsuntivoCollab(rows,month,year,r);
@@ -118,6 +118,7 @@ async function _consuntivoClickCell(td,risorsaId,dateISO,currentOre){
       hideSpinner();
       td.innerHTML=origHTML;td.style.background=origBg;
       console.error('saveConsuntivo:',e.message);
+      alert('Ore non salvate: '+e.message);
     }
   }
   function doCancel(){if(done)return;done=true;td.innerHTML=origHTML;td.style.background=origBg;}
@@ -148,22 +149,26 @@ function _consuntivoSummary(q1,q2){
 function _renderConsuntivoCollab(rows,month,year,resource){
   const el=document.getElementById('consuntivoContent');
   const myRows=resource?rows.filter(x=>+x.risorsa_id===+resource.id):[];
-  if(!myRows.length){el.innerHTML='<div class="card"><p style="color:var(--ink-3);text-align:center;padding:24px 0">Nessuna ora consuntivata per questo mese.</p></div>';return;}
+  if(!resource){el.innerHTML='<div class="card"><p style="color:var(--ink-3);text-align:center;padding:24px 0">Nessuna risorsa associata al tuo utente.</p></div>';return;}
   const q1=myRows.filter(r=>new Date(r.data+'T12:00:00Z').getUTCDate()<=15).reduce((s,r)=>s+(+r.ore),0);
   const q2=myRows.filter(r=>new Date(r.data+'T12:00:00Z').getUTCDate()>15).reduce((s,r)=>s+(+r.ore),0);
-  const resList=resource?[{id:resource.id,fullName:resource.fullName}]:[];
-  el.innerHTML=`<div class="card"><div class="card-title"><i class="fa-solid fa-calendar-days"></i> ${MONTHS[month]} ${year}</div>${_consuntivoSummary(q1,q2)}${_buildConsuntivoGrid(myRows,month,year,resList)}</div>`;
+  const resList=[{id:resource.id,fullName:resource.fullName}];
+  el.innerHTML=`<div class="card"><div class="card-title"><i class="fa-solid fa-calendar-days"></i> ${MONTHS[month]} ${year}</div>${_consuntivoSummary(q1,q2)}${_CONS_HINT}${_buildConsuntivoGrid(myRows,month,year,resList)}</div>`;
 }
-function _renderConsuntivoTeam(rows,month,year){
+// Il calendario si mostra sempre, anche senza ore: si può consuntivare direttamente dall'app, non solo dalla mail
+const _CONS_HINT='<p style="font-size:.78rem;color:var(--ink-3);margin:-6px 0 10px"><i class="fa-regular fa-hand-pointer" style="margin-right:5px"></i>Clicca su un giorno per inserire o modificare le ore lavorate.</p>';
+function _renderConsuntivoTeam(rows,month,year,visibleIds){
   const el=document.getElementById('consuntivoContent');
   const filterResId=+(document.getElementById('consuntivoRes')?.value||0);
   const filtered=filterResId?rows.filter(r=>+r.risorsa_id===filterResId):rows;
-  if(!filtered.length){el.innerHTML='<div class="card"><p style="color:var(--ink-3);text-align:center;padding:24px 0">Nessuna ora consuntivata per questo mese.</p></div>';return;}
+  // Righe: tutte le risorse visibili (o quella filtrata), anche se nel mese non hanno ancora ore
   const resMap={};
+  RESOURCES.forEach(r=>{if(visibleIds.has(+r.id)&&(!filterResId||+r.id===filterResId))resMap[r.id]=r.fullName;});
   filtered.forEach(r=>{if(!resMap[r.risorsa_id])resMap[r.risorsa_id]=r.full_name;});
   const resList=Object.entries(resMap).map(([id,fullName])=>({id:+id,fullName})).sort((a,b)=>a.fullName.localeCompare(b.fullName,'it'));
+  if(!resList.length){el.innerHTML='<div class="card"><p style="color:var(--ink-3);text-align:center;padding:24px 0">Nessuna risorsa da mostrare.</p></div>';return;}
   const q1=filtered.filter(r=>new Date(r.data+'T12:00:00Z').getUTCDate()<=15).reduce((s,r)=>s+(+r.ore),0);
   const q2=filtered.filter(r=>new Date(r.data+'T12:00:00Z').getUTCDate()>15).reduce((s,r)=>s+(+r.ore),0);
   const suffix=resList.length>1?`<span style="font-size:.75rem;color:var(--ink-3);margin-left:4px">${resList.length} risorse</span>`:'';
-  el.innerHTML=`<div class="card"><div class="card-title"><i class="fa-solid fa-calendar-days"></i> ${MONTHS[month]} ${year}${suffix}</div>${_consuntivoSummary(q1,q2)}${_buildConsuntivoGrid(filtered,month,year,resList)}</div>`;
+  el.innerHTML=`<div class="card"><div class="card-title"><i class="fa-solid fa-calendar-days"></i> ${MONTHS[month]} ${year}${suffix}</div>${_consuntivoSummary(q1,q2)}${_CONS_HINT}${_buildConsuntivoGrid(filtered,month,year,resList)}</div>`;
 }
